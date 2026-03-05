@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commission Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Top View Toggle for Admin (작가용) -->
+    <div class="view-toggle-container glass-panel">
+        <span class="view-label"><i class="fas fa-eye"></i> 클라이언트 뷰</span>
+        <label class="switch">
+            <input type="checkbox" id="adminToggleCb">
+            <span class="slider round"></span>
+        </label>
+        <span class="view-label active-admin-label"><i class="fas fa-sliders-h"></i> 어드민 뷰</span>
+    </div>
+
+    <!-- Background Animated Blobs -->
+    <div class="background-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <main class="container">
+        <!-- 헤더 영역 (공통) -->
+        <header class="tracker-header glass-panel">
+            <div class="badges-wrapper">
+                <div class="status-badge">
+                    <span class="pulse-dot"></span>
+                    진행중
+                </div>
+                <div class="payment-badge pending" id="paymentBadgeDisplay">
+                    <i class="fas fa-hourglass-half"></i> 입금 확인 대기
+                </div>
+            </div>
+
+            <h1 class="commission-title" id="displayTitle">이네 작가님 커미션 (풀채색 반신)</h1>
+            <div class="commission-info">
+                <div class="info-item">
+                    <i class="fas fa-paint-brush"></i>
+                    <span>작가: <strong id="displayArtist">이네</strong></span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-user-circle"></i>
+                    <span>의뢰인: <strong id="displayClient">익명 클라이언트</strong></span>
+                </div>
+                <div class="info-item">
+                    <i class="far fa-calendar-alt"></i>
+                    <span id="displayDate">2026. 03. 04</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 진행 상황 메인 패널 (클라이언트 뷰) -->
+        <section class="progress-section glass-panel" id="clientView">
+            <h2 class="section-title">진행 상황</h2>
+
+            <div class="stepper-wrapper">
+                <!-- Progress Line -->
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+
+                <!-- Steps -->
+                <div class="step active" data-step="1">
+                    <div class="step-icon"><i class="fas fa-pencil-alt"></i></div>
+                    <div class="step-text">
+                        <span class="step-title">러프</span>
+                        <span class="step-desc">구도 및 스케치</span>
+                    </div>
+                </div>
+
+                <div class="step" data-step="2">
+                    <div class="step-icon"><i class="fas fa-check-double"></i></div>
+                    <div class="step-text">
+                        <span class="step-title">컨펌</span>
+                        <span class="step-desc">피드백 반영</span>
+                    </div>
+                </div>
+
+                <div class="step" data-step="3">
+                    <div class="step-icon"><i class="fas fa-pen-nib"></i></div>
+                    <div class="step-text">
+                        <span class="step-title">선화</span>
+                        <span class="step-desc">깔끔한 라인 작업</span>
+                    </div>
+                </div>
+
+                <div class="step" data-step="4">
+                    <div class="step-icon"><i class="fas fa-palette"></i></div>
+                    <div class="step-text">
+                        <span class="step-title">채색</span>
+                        <span class="step-desc">기본 및 명암 채색</span>
+                    </div>
+                </div>
+
+                <div class="step" data-step="5">
+                    <div class="step-icon"><i class="fas fa-magic"></i></div>
+                    <div class="step-text">
+                        <span class="step-title">보정</span>
+                        <span class="step-desc">최종 터치 및 완료</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 작업 코멘트 영역 -->
+            <div class="current-status-detail">
+                <div class="detail-icon">
+                    <i class="fas fa-quote-left"></i>
+                </div>
+                <div class="detail-content">
+                    <h3 id="statusHeading">현재 '러프' 작업 중입니다.</h3>
+                    <p id="statusDesc">전체적인 구도와 자세를 잡고 있습니다. 조만간 첫 번째 컨펌 요청드릴 예정입니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 대기열 메인 패널 (클라이언트 뷰) -->
+        <section class="queue-section glass-panel" id="queueView">
+            <h2 class="section-title"><i class="fas fa-list-ol"></i> 현재 대기열</h2>
+
+            <div class="queue-container">
+                <ul class="queue-list" id="queueList">
+                    <!-- JS를 통해 대기열 아이템이 렌더링 됩니다 -->
+                    <li class="queue-empty-msg">현재 대기 중인 커미션이 없습니다. 첫 번째로 신청해보세요!</li>
+                </ul>
+            </div>
+
+            <!-- 대기 신청 폼 -->
+            <div class="queue-form-wrapper">
+                <h3 class="queue-form-title">커미션 대기 신청하기</h3>
+                <form id="queueForm" class="queue-form">
+                    <div class="form-row">
+                        <div class="form-group flex-2">
+                            <input type="text" id="queueNickname" placeholder="닉네임을 입력하세요 (필수)" class="glass-input"
+                                required>
+                        </div>
+                        <div class="form-group checkbox-group flex-1">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="queueAnonymous">
+                                <span class="checkmark"></span>
+                                익명으로 신청
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn"><i class="fas fa-paper-plane"></i> 대기 명단 등록</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 작가 컨트롤 패널 (어드민 뷰) -->
+        <section class="admin-panel glass-panel" id="adminView" style="display: none;">
+            <h2 class="section-title"><i class="fas fa-cog"></i> 대시보드 관리</h2>
+
+            <div class="admin-form">
+                <div class="form-group">
+                    <label for="inputTitle">작품 제목 설정</label>
+                    <input type="text" id="inputTitle" value="이네 작가님 커미션 (풀채색 반신)" class="glass-input">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half-width">
+                        <label for="inputArtist">작가명 설정</label>
+                        <input type="text" id="inputArtist" value="이네" class="glass-input">
+                    </div>
+                    <div class="form-group half-width">
+                        <label for="inputClient">신청자명 설정</label>
+                        <input type="text" id="inputClient" value="익명 클라이언트" class="glass-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>입금 확인 상태 설정</label>
+                    <div class="toggle-switch-container" style="justify-content: flex-start; margin-top: 5px;">
+                        <span id="paymentStatusLabel"
+                            style="min-width: 120px; font-weight: bold; color: var(--text-muted);"><i
+                                class="fas fa-hourglass-half"></i> 입금 대기 (저장 대기)</span>
+                        <label class="switch">
+                            <input type="checkbox" id="paymentToggleCb">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <p class="form-help-text">클릭 후 아래 [반영하기]를 눌러야 적용됩니다.</p>
+                </div>
+
+                <div class="form-group">
+                    <button type="button" class="submit-btn apply-btn" onclick="saveAdminChanges()">
+                        <i class="fas fa-save"></i> 정보 클라이언트 뷰에 반영하기
+                    </button>
+                </div>
+
+                <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:1rem 0;">
+
+                <div class="form-group step-controls">
+                    <label>현재 진행 단계 설정</label>
+                    <div class="btn-group">
+                        <button class="control-btn" onclick="setStep(1)">1. 러프</button>
+                        <button class="control-btn" onclick="setStep(2)">2. 컨펌</button>
+                        <button class="control-btn" onclick="setStep(3)">3. 선화</button>
+                        <button class="control-btn" onclick="setStep(4)">4. 채색</button>
+                        <button class="control-btn" onclick="setStep(5)">5. 보정</button>
+                    </div>
+                    <p class="form-help-text">단계 버튼을 클릭하면 클라이언트 뷰의 진행 상황 바가 스위치됩니다.</p>
+                </div>
+
+                <div class="form-group admin-queue-manager">
+                    <label>대기열 관리 및 커미션 프로세스</label>
+
+                    <div class="admin-action-buttons">
+                        <button class="primary-btn complete-btn" onclick="completeCommission()">
+                            <i class="fas fa-flag-checkered"></i> 현재 커미션 완료
+                        </button>
+                        <button class="primary-btn next-btn" onclick="callNextInQueue()">
+                            <i class="fas fa-user-plus"></i> 다음 대기자 호출
+                        </button>
+                    </div>
+
+                    <div class="admin-queue-status glass-input">
+                        <span>현재 남은 대기자: <strong id="adminQueueCount"
+                                style="color:var(--primary-light)">0</strong>명</span>
+                    </div>
+
+                    <div class="queue-container admin-queue-list-container">
+                        <ul class="queue-list" id="adminQueueList">
+                            <li class="queue-empty-msg">대기열이 비어있습니다.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Admin Authentication Modal -->
+    <div class="auth-modal-overlay" id="authModal">
+        <div class="auth-modal glass-panel">
+            <h3 class="auth-title"><i class="fas fa-lock"></i> 관리자 인증</h3>
+            <p class="auth-desc">어드민 뷰에 접근하려면 비밀번호를 입력하세요.</p>
+            <div class="auth-form" id="authFormDiv">
+                <input type="password" id="adminPasswordInput" placeholder="비밀번호" class="glass-input auth-input">
+                <p class="auth-error-msg" id="authErrorMsg">비밀번호가 틀렸습니다.</p>
+                <div class="auth-btn-group">
+                    <button class="control-btn cancel-btn" onclick="closeAuthModal()">취소</button>
+                    <button class="submit-btn confirm-btn" onclick="verifyAdmin()">확인</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase App & Firestore (Compat 버전) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <!-- Main JS -->
+    <script src="script.js"></script>
+</body>
+
+</html>
